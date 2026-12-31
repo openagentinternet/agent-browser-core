@@ -145,9 +145,12 @@ function renderUrlRenderer(
     return `<iframe class="${className}" sandbox="${htmlFrameSandboxAttributeValue(url, pageOrigin)}" src="${escapeHtml(url)}" title="MetaApp preview"${autoplay}></iframe>`;
   }
   if (tag === 'iframe' && className === 'browser-pdf') {
-    // Chrome's PDF viewer needs allow-scripts + allow-same-origin (and
-    // allow-downloads for its toolbar); sandbox="" makes Chrome block it.
-    return `<iframe class="${className}" sandbox="allow-scripts allow-same-origin allow-downloads" src="${escapeHtml(url)}" title="Document preview"></iframe>`;
+    // Do not set a sandbox attribute here: per the HTML spec any sandbox
+    // attribute unconditionally sets WebSandboxFlags::kPlugins (no
+    // allow-plugins token exists), which causes Chromium's built-in PDF viewer
+    // to abort with ERR_BLOCKED_BY_CLIENT even with allow-scripts and
+    // allow-same-origin.
+    return `<iframe class="${className}" src="${escapeHtml(url)}" title="Document preview"></iframe>`;
   }
   if (tag === 'iframe') {
     return `<iframe class="${className}" src="${escapeHtml(url)}" title="Document preview"></iframe>`;
