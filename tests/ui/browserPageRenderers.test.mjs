@@ -3441,7 +3441,9 @@ test('pin-inspector renders markdown documents wrapped in JSON payloads', async 
 test('pdf, image, and video render with content-specific elements', async () => {
   const pdf = runWithResolve(result({ type: 'pdf', contentType: 'application/pdf', url: 'https://files.example/a.pdf' }));
   await waitFor(() => pdf.nodes['[data-browser-viewport]'].innerHTML.includes('browser-pdf'), 'pdf render');
-  assert.match(pdf.nodes['[data-browser-viewport]'].innerHTML, /<iframe class="browser-pdf" sandbox="allow-scripts allow-same-origin allow-downloads" src="https:\/\/files\.example\/a\.pdf"/);
+  const pdfHtml = pdf.nodes['[data-browser-viewport]'].innerHTML;
+  assert.match(pdfHtml, /<iframe class="browser-pdf" src="https:\/\/files\.example\/a\.pdf"/);
+  assert.doesNotMatch(pdfHtml, /<iframe[^>]*class="browser-pdf"[^>]*\bsandbox\b/i);
 
   const image = runWithResolve(result({ type: 'image', contentType: 'image/png', url: 'https://files.example/a.png' }));
   await waitFor(() => image.nodes['[data-browser-viewport]'].innerHTML.includes('browser-image'), 'image render');

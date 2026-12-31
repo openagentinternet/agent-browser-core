@@ -10090,13 +10090,14 @@ function renderRenderer(current) {
     return '<iframe class="browser-html-frame" sandbox="' + htmlFrameSandbox(url) + '" src="' + escapeHtml(url) + '"' + autoplay + '></iframe>';
   }
   if (type === 'pdf') {
-    // Chrome's built-in PDF viewer cannot run in an opaque-origin frame: it
-    // needs allow-scripts + allow-same-origin or Chrome blocks the document
-    // (sandbox="" renders as a gray box / "blocked by Chrome" page). The frame
-    // keeps the content CDN's own origin, which is cross-origin to the Browser
-    // page, so it still cannot script the UI. allow-downloads keeps the
-    // viewer toolbar download working.
-    return '<section class="browser-pdf-wrap"><iframe class="browser-pdf" sandbox="allow-scripts allow-same-origin allow-downloads" src="' + escapeHtml(url) + '"></iframe><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Open PDF</a></section>';
+    // Do NOT set a sandbox attribute on the PDF iframe: per the HTML spec any
+    // sandbox attribute unconditionally sets WebSandboxFlags::kPlugins (there
+    // is no allow-plugins token), which makes Chromium's built-in PDF viewer
+    // abort with ERR_BLOCKED_BY_CLIENT even when allow-scripts and
+    // allow-same-origin are present. The Browser bridge only binds to
+    // iframe.browser-html-frame, and CDN / preview-origin URLs stay
+    // cross-origin to the Browser page.
+    return '<section class="browser-pdf-wrap"><iframe class="browser-pdf" src="' + escapeHtml(url) + '"></iframe><a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">Open PDF</a></section>';
   }
   if (type === 'image') {
     return '<img class="browser-image" src="' + escapeHtml(url) + '" alt="" />';
